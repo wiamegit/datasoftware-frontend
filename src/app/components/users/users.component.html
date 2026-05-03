@@ -1,0 +1,217 @@
+<div class="users-container">
+  
+  <!-- Header moderne -->
+  <header class="main-header">
+    <div class="header-content">
+      <div class="header-left">
+        <div class="logo-section">
+          <div class="logo-icon">👥</div>
+          <div class="logo-text">
+            <h1>Gestion des Utilisateurs</h1>
+            <p class="subtitle">{{ getCurrentUserName() }} • {{ filteredUsers.length }} utilisateur(s)</p>
+          </div>
+        </div>
+      </div>
+      <div class="header-actions">
+        <button class="nav-btn" (click)="goToDashboard()">
+          <span class="btn-icon">📊</span>
+          <span class="btn-label">Dashboard</span>
+        </button>
+        <button class="nav-btn" (click)="goToPOS()">
+          <span class="btn-icon">💳</span>
+          <span class="btn-label">Point de Vente</span>
+        </button>
+        <button class="nav-btn" (click)="goToProducts()">
+          <span class="btn-icon">📦</span>
+          <span class="btn-label">Produits</span>
+        </button>
+        <button class="nav-btn" (click)="goToHistory()">
+          <span class="btn-icon">📈</span>
+          <span class="btn-label">Historique</span>
+        </button>
+        <button class="nav-btn logout-btn" (click)="logout()">
+          <span class="btn-icon">🚪</span>
+          <span class="btn-label">Déconnexion</span>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- Barre d'actions -->
+  <div class="action-bar">
+    <div class="action-left">
+      <button class="btn-primary" (click)="openCreateModal()">
+        <span class="icon">➕</span>
+        <span>Nouvel Utilisateur</span>
+      </button>
+    </div>
+    
+    <div class="action-right">
+      <div class="stat-badge">
+        <span class="stat-icon">👥</span>
+        <span class="stat-value">{{ users.length }}</span>
+        <span class="stat-label">Total</span>
+      </div>
+      <div class="stat-badge success">
+        <span class="stat-icon">✅</span>
+        <span class="stat-value">{{ filteredUsers.length }}</span>
+        <span class="stat-label">Affichés</span>
+      </div>
+    </div>
+  </div>
+
+  <!-- Barre de recherche -->
+  <div class="search-bar">
+    <div class="search-box-large">
+      <span class="search-icon">🔍</span>
+      <input 
+        type="text" 
+        [(ngModel)]="searchQuery"
+        (input)="onSearchChange()"
+        placeholder="Rechercher par nom, email ou rôle..."
+        class="search-input-large"
+      />
+      <button 
+        *ngIf="searchQuery" 
+        class="btn-clear-search" 
+        (click)="clearSearch()"
+      >
+        ✕
+      </button>
+    </div>
+  </div>
+
+  <!-- Liste des utilisateurs -->
+  <div class="users-grid">
+    <div 
+      *ngFor="let user of filteredUsers" 
+      class="user-card"
+    >
+      <div class="card-header">
+        <div class="user-avatar">
+          {{ user.nom.charAt(0).toUpperCase() }}
+        </div>
+        <div class="user-info">
+          <h3 class="user-name">{{ user.nom }}</h3>
+          <p class="user-email">{{ user.email }}</p>
+          <span class="role-badge" [ngClass]="getRoleBadgeClass(user.role)">
+            {{ getRoleLabel(user.role) }}
+          </span>
+        </div>
+      </div>
+
+      <div class="card-actions">
+        <button 
+          class="btn-edit" 
+          (click)="openEditModal(user)"
+          title="Modifier"
+        >
+          <span>✏️</span>
+          <span>Modifier</span>
+        </button>
+        <button 
+          class="btn-delete" 
+          (click)="deleteUser(user)"
+          [disabled]="user.id === currentUser?.id"
+          [title]="user.id === currentUser?.id ? 'Vous ne pouvez pas supprimer votre propre compte' : 'Supprimer'"
+        >
+          <span>🗑️</span>
+          <span>Supprimer</span>
+        </button>
+      </div>
+    </div>
+
+    <!-- Message si aucun utilisateur -->
+    <div *ngIf="filteredUsers.length === 0" class="empty-state">
+      <div class="empty-icon">👥</div>
+      <h3>Aucun utilisateur trouvé</h3>
+      <p>Essayez de modifier votre recherche ou créez un nouvel utilisateur</p>
+      <button class="btn-primary" (click)="openCreateModal()">
+        <span class="icon">➕</span>
+        Créer un utilisateur
+      </button>
+    </div>
+  </div>
+
+</div>
+
+<!-- Modal Utilisateur -->
+<div *ngIf="showModal" class="modal-overlay" (click)="closeModal()">
+  <div class="modal-content" (click)="$event.stopPropagation()">
+    <div class="modal-header">
+      <h2>{{ isEditMode ? '✏️ Modifier l\'utilisateur' : '➕ Nouvel utilisateur' }}</h2>
+      <button class="btn-close-modal" (click)="closeModal()">✕</button>
+    </div>
+
+    <div class="modal-body">
+      <div class="form-group">
+        <label class="form-label">
+          <span class="label-icon">👤</span>
+          Nom complet *
+        </label>
+        <input 
+          type="text" 
+          [(ngModel)]="selectedUser.nom"
+          placeholder="Ex: Mohamed Alami"
+          class="form-input"
+        />
+      </div>
+
+      <div class="form-group">
+        <label class="form-label">
+          <span class="label-icon">📧</span>
+          Email *
+        </label>
+        <input 
+          type="email" 
+          [(ngModel)]="selectedUser.email"
+          placeholder="exemple@datasoftware.com"
+          class="form-input"
+        />
+      </div>
+
+      <div class="form-group">
+        <label class="form-label">
+          <span class="label-icon">🔒</span>
+          Mot de passe {{ isEditMode ? '(laisser vide pour ne pas changer)' : '*' }}
+        </label>
+        <input 
+          type="password" 
+          [(ngModel)]="selectedUser.password"
+          placeholder="••••••••"
+          class="form-input"
+        />
+      </div>
+
+      <div class="form-group">
+        <label class="form-label">
+          <span class="label-icon">🏷️</span>
+          Rôle *
+        </label>
+        <select 
+          [(ngModel)]="selectedUser.role"
+          class="form-select"
+        >
+          <option value="CAISSIER">👤 Caissier</option>
+          <option value="ADMIN">👑 Administrateur</option>
+        </select>
+      </div>
+    </div>
+
+    <div class="modal-footer">
+      <button class="btn-cancel" (click)="closeModal()">
+        ❌ Annuler
+      </button>
+      <button class="btn-save" (click)="saveUser()">
+        ✅ {{ isEditMode ? 'Mettre à jour' : 'Créer' }}
+      </button>
+    </div>
+  </div>
+</div>
+
+<!-- Toast de notification -->
+<div class="toast-notification" [class.show]="showToast">
+  <div class="toast-content">
+    <span>{{ toastMessage }}</span>
+  </div>
+</div>

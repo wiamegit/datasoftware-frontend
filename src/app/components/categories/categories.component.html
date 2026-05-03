@@ -1,0 +1,108 @@
+<div class="categories-container">
+  <!-- Header -->
+  <div class="header">
+    <div class="header-left">
+      <h1>📂 BitStore - Gestion des Catégories</h1>
+      <p class="subtitle">Caissier : {{ currentUser?.nom }}</p>
+    </div>
+    <div class="header-right">
+      <button class="btn-nav" (click)="goToDashboard()">📊 Dashboard</button>
+      <button class="btn-nav" (click)="goToPOS()">💳 Point de Vente</button>
+      <button class="btn-nav" (click)="goToProducts()">📦 Produits</button>
+      <button class="btn-nav" (click)="goToHistory()">📊 Historique</button>
+      <button class="btn-logout" (click)="logout()">🚪 Déconnexion</button>
+    </div>
+  </div>
+
+  <!-- Actions -->
+  <div class="actions-bar">
+    <button class="btn-create" (click)="openCreateModal()">
+      ➕ Nouvelle Catégorie
+    </button>
+    <div class="stats">
+      <span class="stat-label">Total catégories :</span>
+      <span class="stat-value">{{ categories.length }}</span>
+    </div>
+  </div>
+
+  <!-- Liste des catégories -->
+  <div class="categories-grid">
+    <div 
+      *ngFor="let category of categories" 
+      class="category-card"
+    >
+      <div class="category-header">
+        <h3>📁 {{ category.nom }}</h3>
+        <div class="category-actions">
+          <button class="btn-edit" (click)="openEditModal(category)">
+            ✏️ Modifier
+          </button>
+          <button class="btn-delete" (click)="deleteCategory(category)">
+            🗑️ Supprimer
+          </button>
+        </div>
+      </div>
+
+      <div class="category-body">
+        <p class="category-description">
+          {{ category.description || 'Pas de description' }}
+        </p>
+        <div class="category-footer">
+          <span class="product-count">
+            📦 {{ category.nb_produits || 0 }} produit(s)
+          </span>
+        </div>
+      </div>
+    </div>
+
+    <!-- Message si aucune catégorie -->
+    <div *ngIf="categories.length === 0" class="no-categories">
+      <p>😔 Aucune catégorie trouvée</p>
+      <button class="btn-create" (click)="openCreateModal()">
+        ➕ Créer votre première catégorie
+      </button>
+    </div>
+  </div>
+
+  <!-- Modal Créer/Modifier -->
+  <div *ngIf="showModal" class="modal-overlay" (click)="closeModal()">
+    <div class="modal-content" (click)="$event.stopPropagation()">
+      <div class="modal-header">
+        <h2>{{ isEditMode ? '✏️ Modifier la catégorie' : '➕ Nouvelle catégorie' }}</h2>
+        <button class="btn-close" (click)="closeModal()">✕</button>
+      </div>
+
+      <div class="modal-body">
+        <div class="form-group">
+          <label>Nom de la catégorie *</label>
+          <input 
+            type="text" 
+            [(ngModel)]="selectedCategory.nom"
+            placeholder="Ex: Périphériques, Composants..."
+            class="form-input"
+            maxlength="100"
+          />
+        </div>
+
+        <div class="form-group">
+          <label>Description</label>
+          <textarea 
+            [(ngModel)]="selectedCategory.description"
+            placeholder="Description de la catégorie..."
+            class="form-textarea"
+            rows="4"
+          ></textarea>
+        </div>
+      </div>
+
+      <div class="modal-footer">
+        <button class="btn-cancel" (click)="closeModal()">
+          ❌ Annuler
+        </button>
+        <button class="btn-save" (click)="saveCategory()">
+          ✅ {{ isEditMode ? 'Mettre à jour' : 'Créer' }}
+        </button>
+      </div>
+    </div>
+  </div>
+</div>

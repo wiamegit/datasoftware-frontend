@@ -1,0 +1,396 @@
+<!-- Historique des Ventes - Design Moderne -->
+<div class="history-container">
+  <!-- Header moderne -->
+  <div class="history-header">
+    <div class="header-content">
+      <div class="header-left">
+        <div class="logo-section">
+          <div class="logo-icon">
+            <svg width="32" height="32" viewBox="0 0 32 32" fill="none">
+              <rect width="32" height="32" rx="8" fill="url(#gradient1)"/>
+              <text x="16" y="22" font-size="16" font-weight="bold" fill="white" text-anchor="middle">DS</text>
+              <defs>
+                <linearGradient id="gradient1" x1="0" y1="0" x2="32" y2="32">
+                  <stop offset="0%" style="stop-color:#667eea"/>
+                  <stop offset="100%" style="stop-color:#764ba2"/>
+                </linearGradient>
+              </defs>
+            </svg>
+          </div>
+          <div class="header-info">
+            <h1 class="page-title">DataSoftware</h1>
+            <p class="page-subtitle">Historique des Ventes</p>
+          </div>
+        </div>
+      </div>
+      <div class="header-right">
+        <button class="btn-nav" routerLink="/dashboard">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <rect x="3" y="3" width="7" height="7"></rect>
+            <rect x="14" y="3" width="7" height="7"></rect>
+            <rect x="14" y="14" width="7" height="7"></rect>
+            <rect x="3" y="14" width="7" height="7"></rect>
+          </svg>
+          Dashboard
+        </button>
+        <button class="btn-nav" routerLink="/pos">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <circle cx="9" cy="21" r="1"></circle>
+            <circle cx="20" cy="21" r="1"></circle>
+            <path d="M1 1h4l2.68 13.39a2 2 0 0 0 2 1.61h9.72a2 2 0 0 0 2-1.61L23 6H6"></path>
+          </svg>
+          Point de Vente
+        </button>
+        <button class="btn-nav" routerLink="/products">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <rect x="2" y="7" width="20" height="15" rx="2"></rect>
+            <path d="M16 21V5a2 2 0 0 0-2-2h-4a2 2 0 0 0-2 2v16"></path>
+          </svg>
+          Produits
+        </button>
+        <button class="btn-logout" (click)="logout()">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"></path>
+            <polyline points="16 17 21 12 16 7"></polyline>
+            <line x1="21" y1="12" x2="9" y2="12"></line>
+          </svg>
+          Déconnexion
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Contenu principal -->
+  <div class="history-content">
+    <!-- Section Filtres -->
+    <div class="filters-card">
+      <div class="filters-header">
+        <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+          <polygon points="22 3 2 3 10 12.46 10 19 14 21 14 12.46 22 3"></polygon>
+        </svg>
+        <h2>Filtres</h2>
+      </div>
+
+      <div class="filters-grid">
+        <!-- Filtre Date -->
+        <div class="filter-group">
+          <label class="filter-label">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <rect x="3" y="4" width="18" height="18" rx="2" ry="2"></rect>
+              <line x1="16" y1="2" x2="16" y2="6"></line>
+              <line x1="8" y1="2" x2="8" y2="6"></line>
+              <line x1="3" y1="10" x2="21" y2="10"></line>
+            </svg>
+            Date
+          </label>
+          <input 
+            type="date" 
+            class="filter-input"
+            [(ngModel)]="filterDate"
+            (change)="applyFilters()"
+          />
+        </div>
+
+        <!-- Filtre Caissier -->
+        <div class="filter-group">
+          <label class="filter-label">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"></path>
+              <circle cx="12" cy="7" r="4"></circle>
+            </svg>
+            Caissier
+          </label>
+          <input 
+            type="text" 
+            class="filter-input"
+            [(ngModel)]="filterCashier"
+            (input)="applyFilters()"
+            placeholder="Nom du caissier..."
+          />
+        </div>
+
+        <!-- Filtre Mode de paiement -->
+        <div class="filter-group">
+          <label class="filter-label">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <rect x="1" y="4" width="22" height="16" rx="2" ry="2"></rect>
+              <line x1="1" y1="10" x2="23" y2="10"></line>
+            </svg>
+            Mode de paiement
+          </label>
+          <select 
+            class="filter-select"
+            [(ngModel)]="filterPayment"
+            (change)="applyFilters()"
+          >
+            <option value="">Tous</option>
+            <option value="CASH">Espèces</option>
+            <option value="CARD">Carte</option>
+            <option value="CHECK">Chèque</option>
+            <option value="CREDIT">Crédit</option>
+          </select>
+        </div>
+
+        <!-- Boutons Actions -->
+        <div class="filter-group filter-actions">
+          <button class="btn-clear-filters" (click)="clearFilters()">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <line x1="18" y1="6" x2="6" y2="18"></line>
+              <line x1="6" y1="6" x2="18" y2="18"></line>
+            </svg>
+            Effacer les filtres
+          </button>
+
+          <!-- BOUTON EXPORT EXCEL -->
+          <button class="btn-export-excel" (click)="exportToExcel()">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path>
+              <polyline points="7 10 12 15 17 10"></polyline>
+              <line x1="12" y1="15" x2="12" y2="3"></line>
+            </svg>
+            Exporter Excel
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Statistiques -->
+    <div class="stats-grid">
+      <div class="stat-card stat-primary">
+        <div class="stat-icon">
+          <svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <circle cx="9" cy="21" r="1"></circle>
+            <circle cx="20" cy="21" r="1"></circle>
+            <path d="M1 1h4l2.68 13.39a2 2 0 0 0 2 1.61h9.72a2 2 0 0 0 2-1.61L23 6H6"></path>
+          </svg>
+        </div>
+        <div class="stat-content">
+          <p class="stat-label">Total ventes affichées</p>
+          <h3 class="stat-value">{{ filteredSales.length }}</h3>
+        </div>
+      </div>
+
+      <div class="stat-card stat-success">
+        <div class="stat-icon">
+          <svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <line x1="12" y1="1" x2="12" y2="23"></line>
+            <path d="M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"></path>
+          </svg>
+        </div>
+        <div class="stat-content">
+          <p class="stat-label">Montant total</p>
+          <h3 class="stat-value">{{ getTotalAmount() | number:'1.2-2' }} MAD</h3>
+        </div>
+      </div>
+
+      <div class="stat-card stat-info">
+        <div class="stat-icon">
+          <svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <rect x="1" y="4" width="22" height="16" rx="2"></rect>
+            <line x1="1" y1="10" x2="23" y2="10"></line>
+          </svg>
+        </div>
+        <div class="stat-content">
+          <p class="stat-label">Paiements espèces</p>
+          <h3 class="stat-value">{{ getCashCount() }}</h3>
+        </div>
+      </div>
+
+      <div class="stat-card stat-warning">
+        <div class="stat-icon">
+          <svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <rect x="2" y="5" width="20" height="14" rx="2"></rect>
+            <line x1="2" y1="10" x2="22" y2="10"></line>
+          </svg>
+        </div>
+        <div class="stat-content">
+          <p class="stat-label">Paiements carte</p>
+          <h3 class="stat-value">{{ getCardCount() }}</h3>
+        </div>
+      </div>
+    </div>
+
+    <!-- Liste des ventes -->
+    <div class="sales-card">
+      <div class="sales-header">
+        <h2>
+          <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path>
+            <polyline points="14 2 14 8 20 8"></polyline>
+            <line x1="16" y1="13" x2="8" y2="13"></line>
+            <line x1="16" y1="17" x2="8" y2="17"></line>
+            <polyline points="10 9 9 9 8 9"></polyline>
+          </svg>
+          Liste des ventes
+        </h2>
+        <span class="sales-count">{{ filteredSales.length }} vente(s)</span>
+      </div>
+
+      <!-- Table des ventes -->
+      <div class="sales-table-wrapper" *ngIf="filteredSales.length > 0">
+        <table class="sales-table">
+          <thead>
+            <tr>
+              <th>
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                  <rect x="3" y="4" width="18" height="18" rx="2" ry="2"></rect>
+                  <line x1="16" y1="2" x2="16" y2="6"></line>
+                  <line x1="8" y1="2" x2="8" y2="6"></line>
+                  <line x1="3" y1="10" x2="21" y2="10"></line>
+                </svg>
+                Date & Heure
+              </th>
+              <th>
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                  <path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"></path>
+                  <circle cx="12" cy="7" r="4"></circle>
+                </svg>
+                Caissier
+              </th>
+              <th>
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                  <line x1="12" y1="1" x2="12" y2="23"></line>
+                  <path d="M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"></path>
+                </svg>
+                Total
+              </th>
+              <th>
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                  <rect x="1" y="4" width="22" height="16" rx="2"></rect>
+                  <line x1="1" y1="10" x2="23" y2="10"></line>
+                </svg>
+                Paiement
+              </th>
+              <th>
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                  <polyline points="9 11 12 14 22 4"></polyline>
+                  <path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"></path>
+                </svg>
+                Actions
+              </th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr *ngFor="let sale of filteredSales" class="sale-row">
+              <td>
+                <div class="date-cell">
+                  <span class="date">{{ sale.date_vente | date:'dd/MM/yyyy' }}</span>
+                  <span class="time">{{ sale.date_vente | date:'HH:mm' }}</span>
+                </div>
+              </td>
+              <td>
+                <div class="cashier-cell">
+                  <div class="cashier-avatar-small">
+                    {{ (sale.nom && sale.nom.charAt(0).toUpperCase()) || 'U' }}
+                  </div>
+                  <span>{{ sale.nom || 'Utilisateur' }}</span>
+                </div>
+              </td>
+              <td>
+                <span class="amount-cell">{{ sale.total_ttc | number:'1.2-2' }} MAD</span>
+              </td>
+              <td>
+                <span class="payment-badge" [ngClass]="getPaymentClass(sale.mode_paiement)">
+                  {{ getPaymentLabel(sale.mode_paiement) }}
+                </span>
+              </td>
+              <td>
+                <button class="btn-details" (click)="viewDetails(sale)">
+                  <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                    <path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"></path>
+                    <circle cx="12" cy="12" r="3"></circle>
+                  </svg>
+                  Détails
+                </button>
+              </td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+
+      <!-- État vide -->
+      <div class="empty-state" *ngIf="filteredSales.length === 0">
+        <svg width="80" height="80" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5">
+          <circle cx="9" cy="21" r="1"></circle>
+          <circle cx="20" cy="21" r="1"></circle>
+          <path d="M1 1h4l2.68 13.39a2 2 0 0 0 2 1.61h9.72a2 2 0 0 0 2-1.61L23 6H6"></path>
+        </svg>
+        <h3>Aucune vente trouvée</h3>
+        <p>Aucune vente ne correspond à vos critères de recherche</p>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- Modal Détails de la vente -->
+<div class="modal-overlay" *ngIf="showModal" (click)="closeModal()">
+  <div class="modal-content" (click)="$event.stopPropagation()">
+    <div class="modal-header">
+      <h2>
+        <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+          <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path>
+          <polyline points="14 2 14 8 20 8"></polyline>
+        </svg>
+        Détails de la vente #{{ selectedSale?.id }}
+      </h2>
+      <button class="btn-close-modal" (click)="closeModal()">
+        <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+          <line x1="18" y1="6" x2="6" y2="18"></line>
+          <line x1="6" y1="6" x2="18" y2="18"></line>
+        </svg>
+      </button>
+    </div>
+
+    <div class="modal-body">
+      <!-- Informations générales -->
+      <div class="modal-section">
+        <h3 class="modal-section-title">Informations générales</h3>
+        <div class="info-grid">
+          <div class="info-item">
+            <span class="info-label">Date</span>
+            <span class="info-value">{{ selectedSale?.date_vente | date:'dd/MM/yyyy à HH:mm' }}</span>
+          </div>
+          <div class="info-item">
+            <span class="info-label">Caissier</span>
+            <span class="info-value">{{ selectedSale?.nom }}</span>
+          </div>
+          <div class="info-item">
+            <span class="info-label">Mode de paiement</span>
+            <span class="payment-badge" [ngClass]="getPaymentClass(selectedSale?.mode_paiement || '')">
+              {{ getPaymentLabel(selectedSale?.mode_paiement || '') }}
+            </span>
+          </div>
+          <div class="info-item" *ngIf="selectedSale?.mode_paiement === 'CASH'">
+            <span class="info-label">Monnaie rendue</span>
+            <span class="info-value">{{ selectedSale?.change_amount | number:'1.2-2' }} MAD</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- Articles vendus -->
+      <div class="modal-section">
+        <h3 class="modal-section-title">Articles vendus</h3>
+        <div class="items-list">
+          <div class="item-row" *ngFor="let item of saleItems">
+            <div class="item-info">
+              <span class="item-name">{{ item.nom }}</span>
+              <span class="item-quantity">x{{ item.quantite }}</span>
+            </div>
+            <div class="item-prices">
+              <span class="item-unit-price">{{ item.prix_unitaire | number:'1.2-2' }} MAD</span>
+              <span class="item-subtotal">{{ item.subtotal | number:'1.2-2' }} MAD</span>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Total -->
+      <div class="modal-section">
+        <div class="modal-total">
+          <span>TOTAL</span>
+          <span class="total-amount">{{ selectedSale?.total_ttc | number:'1.2-2' }} MAD</span>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>

@@ -1,0 +1,261 @@
+<div class="devis-container">
+
+  <!-- HEADER -->
+  <div class="main-header">
+    <div class="header-content">
+      <div class="logo-section">
+        <div class="logo-icon">📄</div>
+        <div class="logo-text">
+          <h1>Gestion des Devis</h1>
+          <p class="subtitle">{{ userName }} • {{ devisList.length }} devis</p>
+        </div>
+      </div>
+      <div class="header-actions">
+        <button class="nav-btn" (click)="goToDashboard()">
+          <span class="btn-icon">📊</span>
+          <span class="btn-label">Dashboard</span>
+        </button>
+        <button class="nav-btn" (click)="goToPOS()">
+          <span class="btn-icon">💳</span>
+          <span class="btn-label">Point de Vente</span>
+        </button>
+        <button class="nav-btn logout-btn" (click)="logout()">
+          <span class="btn-icon">🚪</span>
+          <span class="btn-label">Déconnexion</span>
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ACTION BAR -->
+  <div class="action-bar">
+    <div class="action-left">
+      <button class="btn-primary" (click)="openModal()">
+        <span>➕</span>
+        Nouveau Devis
+      </button>
+    </div>
+    <div class="action-right">
+      <div class="stat-badge">
+        <span class="stat-icon">📄</span>
+        <span class="stat-value">{{ devisList.length }}</span>
+        <span class="stat-label">Total devis</span>
+      </div>
+    </div>
+  </div>
+
+  <!-- LISTE DEVIS -->
+  <div class="devis-list">
+
+    <!-- Empty state -->
+    <div class="empty-state" *ngIf="devisList.length === 0">
+      <div class="empty-icon">📋</div>
+      <h3>Aucun devis créé</h3>
+      <p>Créez votre premier devis en cliquant sur "Nouveau Devis"</p>
+      <button class="btn-primary" (click)="openModal()">
+        <span>➕</span> Nouveau Devis
+      </button>
+    </div>
+
+    <!-- Tableau devis -->
+    <div class="table-container" *ngIf="devisList.length > 0">
+      <table class="devis-table">
+        <thead>
+          <tr>
+            <th>N° Devis</th>
+            <th>Client</th>
+            <th>Commercial</th>
+            <th>Mode règlement</th>
+            <th>Total HT</th>
+            <th>TVA</th>
+            <th>Total TTC</th>
+            <th>Statut</th>
+            <th>Date</th>
+            <th>Actions</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr *ngFor="let d of devisList">
+            <td><strong>{{ d.numero }}</strong></td>
+            <td>{{ d.client_nom }}</td>
+            <td>{{ d.commercial }}</td>
+            <td>{{ d.mode_reglement }}</td>
+            <td>{{ d.total_ht | number:'1.2-2' }} MAD</td>
+            <td>{{ d.tva }}%</td>
+            <td><strong>{{ d.total_ttc | number:'1.2-2' }} MAD</strong></td>
+            <td>
+              <select class="statut-select" [value]="d.statut"
+                (change)="updateStatut(d.id, $any($event.target).value)">
+                <option value="brouillon">🟡 Brouillon</option>
+                <option value="envoye">🔵 Envoyé</option>
+                <option value="accepte">🟢 Accepté</option>
+                <option value="refuse">🔴 Refusé</option>
+              </select>
+            </td>
+            <td>{{ d.created_at | date:'dd/MM/yyyy' }}</td>
+            <td>
+              <div class="action-btns">
+                <button class="btn-pdf" (click)="downloadPDF(d)" title="Télécharger PDF">
+  📥 PDF
+</button>
+                <button class="btn-delete-row" (click)="deleteDevis(d.id)" title="Supprimer">
+                  🗑️
+                </button>
+              </div>
+            </td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+
+  </div>
+
+  <!-- MODAL CRÉATION DEVIS -->
+  <div class="modal-overlay" *ngIf="showModal" (click)="closeModal()">
+    <div class="modal-devis" (click)="$event.stopPropagation()">
+
+      <div class="modal-header-glass">
+        <h2>➕ Nouveau Devis</h2>
+        <button class="btn-close-glass" (click)="closeModal()">✕</button>
+      </div>
+
+      <div class="modal-body-scroll">
+
+        <!-- Informations client -->
+        <div class="section-title">👤 Informations Client</div>
+        <div class="form-grid">
+          <div class="form-group">
+            <label class="form-label">Sélectionner un client</label>
+            <select class="form-input" [(ngModel)]="form.client_id"
+              (change)="onClientChange()">
+              <option value="">-- Client existant --</option>
+              <option *ngFor="let c of clients" [value]="c.id">
+                {{ c.nom }}
+              </option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label class="form-label">Nom client *</label>
+            <input class="form-input" type="text"
+              [(ngModel)]="form.client_nom"
+              placeholder="Ex: TOURIA BENRBIA" />
+          </div>
+          <div class="form-group">
+            <label class="form-label">Adresse</label>
+            <input class="form-input" type="text"
+              [(ngModel)]="form.client_adresse"
+              placeholder="Ex: Berrechid" />
+          </div>
+          <div class="form-group">
+            <label class="form-label">ICE</label>
+            <input class="form-input" type="text"
+              [(ngModel)]="form.client_ice"
+              placeholder="Ex: 001689532000087" />
+          </div>
+        </div>
+
+        <!-- Informations devis -->
+        <div class="section-title">📋 Informations Devis</div>
+        <div class="form-grid">
+          <div class="form-group">
+            <label class="form-label">Commercial</label>
+            <input class="form-input" type="text"
+              [(ngModel)]="form.commercial"
+              placeholder="Ex: Yassine" />
+          </div>
+          <div class="form-group">
+            <label class="form-label">Mode de règlement</label>
+            <select class="form-input" [(ngModel)]="form.mode_reglement">
+              <option value="Chèque">Chèque</option>
+              <option value="Espèces">Espèces</option>
+              <option value="Virement">Virement bancaire</option>
+              <option value="Carte">Carte bancaire</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label class="form-label">Echéance</label>
+            <input class="form-input" type="date"
+              [(ngModel)]="form.echeance" />
+          </div>
+          <div class="form-group">
+            <label class="form-label">TVA (%)</label>
+            <select class="form-input" [(ngModel)]="form.tva">
+              <option [value]="0">0%</option>
+              <option [value]="7">7%</option>
+              <option [value]="10">10%</option>
+              <option [value]="14">14%</option>
+              <option [value]="20">20%</option>
+            </select>
+          </div>
+        </div>
+
+        <!-- Articles -->
+        <div class="section-title">
+          📦 Articles
+          <button class="btn-add-item" (click)="addItem()">➕ Ajouter ligne</button>
+        </div>
+
+        <div class="items-table">
+          <div class="items-header">
+            <span>Code article</span>
+            <span>Désignation *</span>
+            <span>Qté</span>
+            <span>Prix unitaire HT</span>
+            <span>Montant HT</span>
+            <span></span>
+          </div>
+
+          <div class="item-row" *ngFor="let item of form.items; let i = index">
+            <input class="item-input" type="text"
+              [(ngModel)]="item.code_article"
+              placeholder="Code" />
+            <input class="item-input" type="text"
+              [(ngModel)]="item.designation"
+              placeholder="Description du produit" />
+            <input class="item-input" type="number"
+              [(ngModel)]="item.quantite"
+              (input)="updateItem(i)"
+              min="1" />
+            <input class="item-input" type="number"
+              [(ngModel)]="item.prix_unitaire"
+              (input)="updateItem(i)"
+              min="0" step="0.01" />
+            <span class="item-total">
+              {{ (item.quantite * item.prix_unitaire) | number:'1.2-2' }}
+            </span>
+            <button class="btn-remove-item" (click)="removeItem(i)"
+              [disabled]="form.items.length === 1">✕</button>
+          </div>
+        </div>
+
+        <!-- Totaux -->
+        <div class="totaux-section">
+          <div class="totaux-grid">
+            <div class="total-row">
+              <span>Total HT</span>
+              <strong>{{ getTotalHT() | number:'1.2-2' }} MAD</strong>
+            </div>
+            <div class="total-row">
+              <span>TVA ({{ form.tva }}%)</span>
+              <strong>{{ getTotalTVA() | number:'1.2-2' }} MAD</strong>
+            </div>
+            <div class="total-row total-ttc">
+              <span>Net à payer TTC</span>
+              <strong>{{ getTotalTTC() | number:'1.2-2' }} MAD</strong>
+            </div>
+          </div>
+        </div>
+
+      </div>
+
+      <div class="modal-footer-glass">
+        <button class="btn-cancel" (click)="closeModal()">Annuler</button>
+        <button class="btn-save" (click)="saveDevis()">
+          💾 Enregistrer et générer PDF
+        </button>
+      </div>
+
+    </div>
+  </div>
+
+</div>

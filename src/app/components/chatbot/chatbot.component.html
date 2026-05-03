@@ -1,0 +1,79 @@
+<!-- FLOATING BUBBLE -->
+<div class="chat-bubble" [class.pulse]="!isOpen && hasUnread" (click)="toggleChat()">
+  <div class="bubble-inner">
+    <span class="bubble-icon">{{ isOpen ? '✕' : '🤖' }}</span>
+  </div>
+  <div class="unread-badge" *ngIf="!isOpen && hasUnread">1</div>
+  <div class="bubble-ripple"></div>
+</div>
+
+<!-- CHAT PANEL -->
+<div class="chat-panel" [class.open]="isOpen">
+
+  <!-- HEADER -->
+  <div class="chat-header">
+    <div class="header-left">
+      <div class="ai-avatar">🤖<div class="ai-status-dot"></div></div>
+      <div class="header-info">
+        <h3>Assistant DataSoftware</h3>
+        <span class="status-text"><span class="status-dot"></span> En ligne · Claude AI</span>
+      </div>
+    </div>
+    <div class="header-actions">
+      <button class="header-btn" (click)="clearChat()" title="Nouvelle conversation">↺</button>
+      <button class="header-btn close-btn" (click)="toggleChat()">✕</button>
+    </div>
+  </div>
+
+  <!-- MESSAGES -->
+  <div class="messages-container" #messagesContainer>
+
+    <!-- Welcome -->
+    <div class="welcome-block" *ngIf="messages.length === 0">
+      <div class="welcome-avatar">🤖</div>
+      <h4>Bonjour ! Je suis votre assistant POS.</h4>
+      <p>Stock, ventes, rapports... Posez-moi n'importe quelle question !</p>
+      <div class="quick-actions">
+        <button class="quick-btn" *ngFor="let a of quickActions" (click)="sendQuickAction(a)">
+          <span>{{ a.icon }}</span> {{ a.label }}
+        </button>
+      </div>
+    </div>
+
+    <!-- Messages list -->
+    <div *ngFor="let msg of messages" class="message-wrapper" [class.user-wrapper]="msg.role==='user'">
+      <div class="msg-avatar" *ngIf="msg.role==='assistant'">🤖</div>
+      <div class="message-bubble" [class.user-bubble]="msg.role==='user'" [class.assistant-bubble]="msg.role==='assistant'">
+        <div class="typing-dots" *ngIf="msg.isLoading"><span></span><span></span><span></span></div>
+        <div class="msg-content" *ngIf="!msg.isLoading" [innerHTML]="formatMessage(msg.content)"></div>
+        <span class="msg-time" *ngIf="!msg.isLoading">{{ msg.timestamp | date:'HH:mm' }}</span>
+      </div>
+      <div class="msg-avatar user-avatar" *ngIf="msg.role==='user'">👤</div>
+    </div>
+  </div>
+
+  <!-- QUICK CHIPS (après 1er message) -->
+  <div class="suggestions-bar" *ngIf="messages.length > 0 && !isLoading">
+    <button class="suggestion-chip" *ngFor="let a of quickActions" (click)="sendQuickAction(a)">
+      {{ a.icon }} {{ a.label }}
+    </button>
+  </div>
+
+  <!-- INPUT -->
+  <div class="input-area">
+    <div class="input-wrapper" [class.focused]="inputFocused">
+      <textarea #inputField [(ngModel)]="userInput"
+        (keydown.enter)="onEnterPress($any($event))"
+        (focus)="inputFocused=true" (blur)="inputFocused=false"
+        placeholder="Posez votre question... (Entrée pour envoyer)"
+        rows="1" [disabled]="isLoading" class="chat-input">
+      </textarea>
+      <button class="send-btn" [class.active]="userInput.trim()"
+        (click)="sendMessage()" [disabled]="!userInput.trim() || isLoading">
+        <span *ngIf="!isLoading">➤</span>
+        <div class="send-spinner" *ngIf="isLoading"></div>
+      </button>
+    </div>
+    <p class="powered-by">Propulsé par <strong>Claude AI</strong> · Anthropic</p>
+  </div>
+</div>

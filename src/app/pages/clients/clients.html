@@ -1,0 +1,178 @@
+<div class="clients-container">
+
+  <!-- HEADER -->
+  <div class="main-header">
+    <div class="header-content">
+      <div class="logo-section">
+        <div class="logo-icon">👤</div>
+        <div class="logo-text">
+          <h1>Gestion des Clients</h1>
+          <p class="subtitle">{{ userName }} • {{ clients.length }} client(s)</p>
+        </div>
+      </div>
+      <div class="header-actions">
+        <button class="nav-btn" (click)="goToDashboard()">
+          <span class="btn-icon">📊</span>
+          <span class="btn-label">Dashboard</span>
+        </button>
+        <button class="nav-btn" (click)="goToPOS()">
+          <span class="btn-icon">💳</span>
+          <span class="btn-label">Point de Vente</span>
+        </button>
+        <button class="nav-btn logout-btn" (click)="logout()">
+          <span class="btn-icon">🚪</span>
+          <span class="btn-label">Déconnexion</span>
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ACTION BAR -->
+  <div class="action-bar">
+    <div class="action-left">
+      <button class="btn-primary" (click)="openModal()">
+        <span>➕</span>
+        Nouveau Client
+      </button>
+    </div>
+    <div class="action-right">
+      <div class="stat-badge">
+        <span class="stat-icon">👤</span>
+        <span class="stat-value">{{ clients.length }}</span>
+        <span class="stat-label">Total</span>
+      </div>
+      <div class="stat-badge success">
+        <span class="stat-icon">✅</span>
+        <span class="stat-value">{{ filteredClients.length }}</span>
+        <span class="stat-label">Affichés</span>
+      </div>
+    </div>
+  </div>
+
+  <!-- BARRE DE RECHERCHE -->
+ <!-- BARRE DE RECHERCHE -->
+<div class="search-section">
+  <div class="search-wrapper">
+    <span class="search-icon-left">🔍</span>
+    <input
+      type="text"
+      class="search-input-full"
+      placeholder="Rechercher par nom, téléphone, email..."
+      [(ngModel)]="searchTerm"
+      (input)="filterClients()"
+    />
+  </div>
+</div>
+
+  <!-- GRILLE CLIENTS -->
+  <div class="clients-grid">
+
+    <!-- Empty State -->
+    <div class="empty-state" *ngIf="filteredClients.length === 0">
+      <div class="empty-icon">👥</div>
+      <h3>Aucun client trouvé</h3>
+      <p>Ajoutez votre premier client en cliquant sur "Nouveau Client"</p>
+      <button class="btn-primary" (click)="openModal()">
+        <span>➕</span> Nouveau Client
+      </button>
+    </div>
+
+    <!-- Cartes clients -->
+    <div class="client-card" *ngFor="let client of filteredClients">
+      <div class="card-header">
+        <div class="avatar-large">{{ client.nom.charAt(0).toUpperCase() }}</div>
+        <div class="card-actions">
+          <button class="icon-btn" (click)="openModal(client)" title="Modifier">✏️</button>
+          <button class="icon-btn delete" (click)="deleteClient(client.id)" title="Supprimer">🗑️</button>
+        </div>
+      </div>
+
+      <div class="card-body">
+        <h3 class="client-name">{{ client.nom }}</h3>
+
+        <div class="client-details">
+          <div class="detail-row" *ngIf="client.telephone">
+            <span class="detail-icon">📞</span>
+            <span class="detail-text">{{ client.telephone }}</span>
+          </div>
+          <div class="detail-row" *ngIf="client.email">
+            <span class="detail-icon">📧</span>
+            <span class="detail-text">{{ client.email }}</span>
+          </div>
+          <div class="detail-row" *ngIf="client.adresse">
+            <span class="detail-icon">📍</span>
+            <span class="detail-text">{{ client.adresse }}</span>
+          </div>
+          <div class="detail-row" *ngIf="!client.telephone && !client.email && !client.adresse">
+            <span class="detail-text empty-info">Aucune information supplémentaire</span>
+          </div>
+        </div>
+
+        <div class="card-footer">
+          <div class="ice-badge" *ngIf="client.ice">
+            <span>🏢</span> ICE: {{ client.ice }}
+          </div>
+          <div class="date-badge">
+            <span>📅</span> {{ client.created_at | date:'dd/MM/yyyy' }}
+          </div>
+        </div>
+      </div>
+    </div>
+
+  </div>
+
+  <!-- MODAL -->
+  <div class="modal-overlay" *ngIf="showModal" (click)="closeModal()">
+    <div class="modal-glass" (click)="$event.stopPropagation()">
+
+      <div class="modal-header-glass">
+        <h2>{{ editMode ? '✏️ Modifier le client' : '➕ Nouveau client' }}</h2>
+        <button class="btn-close-glass" (click)="closeModal()">✕</button>
+      </div>
+
+      <div class="modal-body-glass">
+        <div class="form-grid">
+          <div class="form-group full">
+            <label class="form-label">👤 Nom complet *</label>
+            <input class="form-input" type="text"
+              [(ngModel)]="form.nom"
+              placeholder="Ex: TOURIA BENRBIA" />
+          </div>
+          <div class="form-group">
+            <label class="form-label">📞 Téléphone</label>
+            <input class="form-input" type="text"
+              [(ngModel)]="form.telephone"
+              placeholder="Ex: 0522 51 69 93" />
+          </div>
+          <div class="form-group">
+            <label class="form-label">📧 Email</label>
+            <input class="form-input" type="email"
+              [(ngModel)]="form.email"
+              placeholder="Ex: client@email.com" />
+          </div>
+          <div class="form-group">
+            <label class="form-label">🏢 ICE (Société)</label>
+            <input class="form-input" type="text"
+              [(ngModel)]="form.ice"
+              placeholder="Ex: 001689532000087" />
+          </div>
+          <div class="form-group">
+            <label class="form-label">📍 Adresse</label>
+            <input class="form-input" type="text"
+              [(ngModel)]="form.adresse"
+              placeholder="Ex: Berrechid, Maroc" />
+          </div>
+        </div>
+      </div>
+
+      <div class="modal-footer-glass">
+        <button class="btn-cancel" (click)="closeModal()">Annuler</button>
+        <button class="btn-save" (click)="saveClient()">
+          💾 {{ editMode ? 'Modifier' : 'Enregistrer' }}
+        </button>
+      </div>
+
+    </div>
+  </div>
+
+</div>

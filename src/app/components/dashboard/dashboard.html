@@ -1,0 +1,278 @@
+<div class="dashboard-layout">
+  
+  <!-- Sidebar Menu Gauche -->
+  <aside class="sidebar" [class.collapsed]="isSidebarCollapsed">
+    <div class="sidebar-header">
+      <div class="logo" *ngIf="!isSidebarCollapsed">
+        <div class="logo-icon">💼</div>
+        <div class="logo-text">
+          <h2>DataSoftware</h2>
+          <p>POS System</p>
+        </div>
+      </div>
+      <div class="logo-mini" *ngIf="isSidebarCollapsed">
+        <span class="logo-icon-mini">DS</span>
+      </div>
+      <button class="sidebar-toggle" (click)="toggleSidebar()">
+        <span *ngIf="!isSidebarCollapsed">◀</span>
+        <span *ngIf="isSidebarCollapsed">▶</span>
+      </button>
+    </div>
+
+    <nav class="sidebar-nav">
+      <a class="nav-item active" (click)="goToDashboard()">
+        <span class="nav-icon">📊</span>
+        <span class="nav-label" *ngIf="!isSidebarCollapsed">Dashboard</span>
+      </a>
+      <a class="nav-item" (click)="goToPOS()">
+        <span class="nav-icon">💳</span>
+        <span class="nav-label" *ngIf="!isSidebarCollapsed">Point de Vente</span>
+      </a>
+      <a class="nav-item" (click)="goToProducts()">
+        <span class="nav-icon">📦</span>
+        <span class="nav-label" *ngIf="!isSidebarCollapsed">Produits</span>
+      </a>
+      <a class="nav-item" (click)="goToCategories()">
+        <span class="nav-icon">📂</span>
+        <span class="nav-label" *ngIf="!isSidebarCollapsed">Catégories</span>
+      </a>
+      <a class="nav-item" (click)="goToHistory()">
+        <span class="nav-icon">📈</span>
+        <span class="nav-label" *ngIf="!isSidebarCollapsed">Historique</span>
+      </a>
+      <a class="nav-item" (click)="goToClients()">
+        <span class="nav-icon">👤</span>
+        <span class="nav-label" *ngIf="!isSidebarCollapsed">Clients</span>
+      </a>
+      <a class="nav-item" (click)="goToFournisseurs()">
+        <span class="nav-icon">🚚</span>
+        <span class="nav-label" *ngIf="!isSidebarCollapsed">Fournisseurs</span>
+      </a>
+      <a class="nav-item" (click)="goToDevis()">
+  <span class="nav-icon">📄</span>
+  <span class="nav-label" *ngIf="!isSidebarCollapsed">Devis</span>
+</a>
+      <a class="nav-item" routerLink="/users" routerLinkActive="active">
+        <span class="nav-icon">👥</span>
+        <span class="nav-label" *ngIf="!isSidebarCollapsed">Utilisateurs</span>
+      </a>
+    </nav>
+
+    <div class="sidebar-footer">
+      <div class="user-info" *ngIf="!isSidebarCollapsed">
+        <div class="user-avatar">{{ userName.charAt(0) }}</div>
+        <div class="user-details">
+          <strong>{{ userName }}</strong>
+          <small>{{ userRole }}</small>
+        </div>
+      </div>
+      <button class="btn-logout" (click)="logout()" 
+        [title]="isSidebarCollapsed ? 'Déconnexion' : ''">
+        <span class="icon">🚪</span>
+        <span *ngIf="!isSidebarCollapsed">Déconnexion</span>
+      </button>
+    </div>
+  </aside>
+
+  <!-- Contenu Principal -->
+  <main class="main-content" [class.expanded]="isSidebarCollapsed">
+    
+    <!-- Header -->
+    <header class="content-header">
+      <div class="header-left">
+        <h1>Tableau de Bord</h1>
+        <p class="breadcrumb">DataSoftware / Dashboard</p>
+      </div>
+      <div class="header-right">
+        <div class="date-display">
+          <span class="icon">📅</span>
+          <span>{{ 'Aujourd\'hui' }}</span>
+        </div>
+      </div>
+    </header>
+
+    <!-- Cartes de Statistiques -->
+    <div class="stats-grid">
+      <div class="stat-card card-revenue">
+        <div class="card-icon">
+          <span class="icon">💰</span>
+        </div>
+        <div class="card-content">
+          <p class="card-label">Chiffre d'affaires</p>
+          <h2 class="card-value">
+            {{ toNumber(stats.ca_jour).toFixed(2) }} 
+            <span class="currency">MAD</span>
+          </h2>
+          <p class="card-subtitle">Aujourd'hui</p>
+        </div>
+        <div class="card-indicator positive">
+          <span class="arrow">↗</span>
+        </div>
+      </div>
+
+      <div class="stat-card card-sales">
+        <div class="card-icon">
+          <span class="icon">🛒</span>
+        </div>
+        <div class="card-content">
+          <p class="card-label">Ventes</p>
+          <h2 class="card-value">{{ stats.nb_ventes }}</h2>
+          <p class="card-subtitle">Transactions aujourd'hui</p>
+        </div>
+        <div class="card-indicator positive">
+          <span class="arrow">↗</span>
+        </div>
+      </div>
+
+      <div class="stat-card card-products">
+        <div class="card-icon">
+          <span class="icon">📦</span>
+        </div>
+        <div class="card-content">
+          <p class="card-label">Produits</p>
+          <h2 class="card-value">{{ stats.total_produits }}</h2>
+          <p class="card-subtitle">En catalogue</p>
+        </div>
+        <div class="card-indicator neutral">
+          <span class="arrow">→</span>
+        </div>
+      </div>
+
+      <div class="stat-card card-alerts" 
+        [class.has-alerts]="stats.nb_alertes > 0">
+        <div class="card-icon">
+          <span class="icon">⚠️</span>
+        </div>
+        <div class="card-content">
+          <p class="card-label">Alertes Stock</p>
+          <h2 class="card-value">{{ stats.nb_alertes }}</h2>
+          <p class="card-subtitle">Produits en alerte</p>
+        </div>
+        <div class="card-indicator" 
+          [class.negative]="stats.nb_alertes > 0">
+          <span class="arrow">⚠</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- Graphiques -->
+    <div class="charts-grid">
+      <div class="chart-card large">
+        <div class="chart-header">
+          <div class="chart-title">
+            <span class="chart-icon">📈</span>
+            <div>
+              <h3>Évolution des Ventes</h3>
+              <p>7 derniers jours</p>
+            </div>
+          </div>
+          <div class="chart-legend">
+            <span class="legend-item">
+              <span class="legend-dot revenue"></span>
+              Chiffre d'affaires
+            </span>
+            <span class="legend-item">
+              <span class="legend-dot sales"></span>
+              Nombre de ventes
+            </span>
+          </div>
+        </div>
+        <div class="chart-body">
+          <canvas #salesChart></canvas>
+        </div>
+      </div>
+
+      <div class="chart-card">
+        <div class="chart-header">
+          <div class="chart-title">
+            <span class="chart-icon">🔥</span>
+            <div>
+              <h3>Top Produits</h3>
+              <p>Les plus vendus</p>
+            </div>
+          </div>
+        </div>
+        <div class="chart-body">
+          <canvas #productsChart></canvas>
+        </div>
+      </div>
+    </div>
+
+    <!-- Section inférieure -->
+    <div class="bottom-grid">
+      
+      <div class="info-card">
+        <div class="info-header">
+          <h3>🔥 Top 5 Produits</h3>
+          <span class="info-badge">30 derniers jours</span>
+        </div>
+        <div class="info-body">
+          <div class="product-list" 
+            *ngIf="topProducts.length > 0; else noProducts">
+            <div class="product-item" 
+              *ngFor="let product of topProducts; let i = index">
+              <div class="product-rank">{{ i + 1 }}</div>
+              <div class="product-info">
+                <strong>{{ product.nom }}</strong>
+                <span class="product-meta">
+                  {{ product.quantite_vendue }} vendus • 
+                  {{ toNumber(product.total_ventes).toFixed(2) }} MAD
+                </span>
+              </div>
+              <div class="product-chart">
+                <div class="mini-bar" 
+                  [style.width.%]="(product.quantite_vendue / topProducts[0].quantite_vendue) * 100">
+                </div>
+              </div>
+            </div>
+          </div>
+          <ng-template #noProducts>
+            <div class="empty-state">
+              <span class="empty-icon">📊</span>
+              <p>Aucune vente enregistrée</p>
+            </div>
+          </ng-template>
+        </div>
+      </div>
+
+      <div class="info-card alert-card">
+        <div class="info-header">
+          <h3>⚠️ Stocks Faibles</h3>
+          <span class="info-badge alert">{{ lowStockProducts.length }}</span>
+        </div>
+        <div class="info-body">
+          <div class="stock-list" 
+            *ngIf="lowStockProducts.length > 0; else noAlerts">
+            <div class="stock-item" 
+              *ngFor="let product of lowStockProducts">
+              <div class="stock-icon" 
+                [class.critical]="product.stock_quantite === 0">
+                {{ product.stock_quantite === 0 ? '🔴' : '🟠' }}
+              </div>
+              <div class="stock-info">
+                <strong>{{ product.nom }}</strong>
+                <span class="stock-meta">
+                  Stock: {{ product.stock_quantite }} / 
+                  Alerte: {{ product.stock_alerte }}
+                </span>
+              </div>
+              <div class="stock-badge" 
+                [class.critical]="product.stock_quantite === 0">
+                {{ product.stock_quantite === 0 ? 'RUPTURE' : 'BAS' }}
+              </div>
+            </div>
+          </div>
+          <ng-template #noAlerts>
+            <div class="empty-state success">
+              <span class="empty-icon">✅</span>
+              <p>Tous les stocks sont corrects</p>
+            </div>
+          </ng-template>
+        </div>
+      </div>
+
+    </div>
+
+  </main>
+
+</div>
