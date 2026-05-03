@@ -6,7 +6,7 @@ import { Observable } from 'rxjs';
   providedIn: 'root'
 })
 export class ProductService {
-  private API_URL = 'http://localhost:3000/api/products';
+  private API_URL = 'https://datasoftware-backend-production.up.railway.app/api/products';
 
   constructor(private http: HttpClient) { }
 

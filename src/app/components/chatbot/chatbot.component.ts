@@ -35,7 +35,7 @@ export class ChatbotComponent implements OnInit, AfterViewChecked {
   messages: Message[] = [];
   private shouldScroll = false;
 
-  private readonly API_BASE = 'http://localhost:3000/api';
+  private readonly API_BASE = 'https://datasoftware-backend-production.up.railway.app/api';
 
   quickActions: QuickAction[] = [
     { icon: '📦', label: 'État du stock',

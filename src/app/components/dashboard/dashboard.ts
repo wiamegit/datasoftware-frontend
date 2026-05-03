@@ -89,7 +89,7 @@ export class DashboardComponent implements OnInit, AfterViewInit {
   ngAfterViewInit() {}
 
   loadStats() {
-    this.http.get<Stats>('http://localhost:3000/api/dashboard/stats')
+    this.http.get<Stats>('https://datasoftware-backend-production.up.railway.app/api/dashboard/stats')
       .subscribe({
         next: (stats) => { this.stats = stats; },
         error: (error) => { console.error('Erreur stats:', error); }
@@ -97,7 +97,7 @@ export class DashboardComponent implements OnInit, AfterViewInit {
   }
 
   loadTopProducts() {
-    this.http.get<TopProduct[]>('http://localhost:3000/api/dashboard/top-products')
+    this.http.get<TopProduct[]>('https://datasoftware-backend-production.up.railway.app/api/dashboard/top-products')
       .subscribe({
         next: (products) => {
           this.topProducts = products;
@@ -108,7 +108,7 @@ export class DashboardComponent implements OnInit, AfterViewInit {
   }
 
   loadLowStock() {
-    this.http.get<LowStockProduct[]>('http://localhost:3000/api/dashboard/low-stock')
+    this.http.get<LowStockProduct[]>('https://datasoftware-backend-production.up.railway.app/api/dashboard/low-stock')
       .subscribe({
         next: (products) => { this.lowStockProducts = products; },
         error: (error) => { console.error('Erreur stocks faibles:', error); }
@@ -116,7 +116,7 @@ export class DashboardComponent implements OnInit, AfterViewInit {
   }
 
   loadSalesChart() {
-    this.http.get<SalesChartData[]>('http://localhost:3000/api/dashboard/sales-chart')
+    this.http.get<SalesChartData[]>('https://datasoftware-backend-production.up.railway.app/api/dashboard/sales-chart')
       .subscribe({
         next: (data) => {
           this.salesChartData = data;

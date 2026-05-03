@@ -47,7 +47,7 @@ export class HistoryComponent implements OnInit {
   selectedSale: Sale | null = null;
   saleItems: SaleItem[] = [];
 
-  private apiUrl = 'http://localhost:3000/api';
+  private apiUrl = 'https://datasoftware-backend-production.up.railway.app/api';
 
   constructor(
     private http: HttpClient,

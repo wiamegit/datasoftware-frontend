@@ -49,7 +49,7 @@ export class CategoriesComponent implements OnInit {
   loadCategories() {
     console.log('📂 Chargement des catégories');
     
-    this.http.get<Category[]>('http://localhost:3000/api/categories')
+    this.http.get<Category[]>('https://datasoftware-backend-production.up.railway.app/api/categories')
       .subscribe({
         next: (categories) => {
           console.log('✅ Catégories reçues:', categories.length);
@@ -87,7 +87,7 @@ export class CategoriesComponent implements OnInit {
 
     if (this.isEditMode) {
       // Mise à jour
-      this.http.put(`http://localhost:3000/api/categories/${this.selectedCategory.id}`, {
+      this.http.put(`https://datasoftware-backend-production.up.railway.app/api/categories/${this.selectedCategory.id}`, {
         nom: this.selectedCategory.nom,
         description: this.selectedCategory.description
       }).subscribe({
@@ -104,7 +104,7 @@ export class CategoriesComponent implements OnInit {
       });
     } else {
       // Création
-      this.http.post('http://localhost:3000/api/categories', {
+      this.http.post('https://datasoftware-backend-production.up.railway.app/api/categories', {
         nom: this.selectedCategory.nom,
         description: this.selectedCategory.description
       }).subscribe({
@@ -127,7 +127,7 @@ export class CategoriesComponent implements OnInit {
       return;
     }
 
-    this.http.delete(`http://localhost:3000/api/categories/${category.id}`)
+    this.http.delete(`https://datasoftware-backend-production.up.railway.app/api/categories/${category.id}`)
       .subscribe({
         next: () => {
           console.log('✅ Catégorie supprimée');

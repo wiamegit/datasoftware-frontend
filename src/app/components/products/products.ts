@@ -34,7 +34,7 @@ interface Product {
   styleUrls: ['./products.css']
 })
 export class ProductsComponent implements OnInit {
-  private apiUrl = 'http://localhost:3000/api';
+  private apiUrl = 'https://datasoftware-backend-production.up.railway.app/api';
   
   // Produits
   products: Product[] = [];

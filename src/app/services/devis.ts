@@ -4,7 +4,7 @@ import { Observable } from 'rxjs';
 
 @Injectable({ providedIn: 'root' })
 export class DevisService {
-  private apiUrl = 'http://localhost:3000/api/devis';
+  private apiUrl = 'https://datasoftware-backend-production.up.railway.app/api/devis';
 
   constructor(private http: HttpClient) {}
 

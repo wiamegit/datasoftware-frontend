@@ -36,7 +36,7 @@ export class PosComponent implements OnInit {
   showToast: boolean = false;
   toastMessage: string = '';
 
-  private apiUrl = 'http://localhost:3000/api';
+  private apiUrl = 'https://datasoftware-backend-production.up.railway.app/api';
   private currentUser: any = null;
 
   constructor(
