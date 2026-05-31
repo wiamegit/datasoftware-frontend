@@ -288,9 +288,10 @@ export class PosComponent implements OnInit {
 
   // ── Génération ticket PDF ──────────────────────
   generateTicketPDF(saleData: any) {
-    const doc = new jsPDF({ orientation: 'portrait', unit: 'mm', format: [80, 220] });
+    const doc = new jsPDF({ orientation: 'portrait', unit: 'mm', format: [80, 240] });
     let y = 8;
 
+    // ── HEADER ──────────────────────────────────
     doc.setFontSize(18); doc.setFont('helvetica', 'bold');
     doc.text('BITSTORE', 40, y, { align: 'center' }); y += 6;
     doc.setFontSize(9); doc.setFont('helvetica', 'normal');
@@ -299,6 +300,7 @@ export class PosComponent implements OnInit {
     doc.text('www.bitstore.ma', 40, y, { align: 'center' }); y += 5;
     doc.setLineWidth(0.5); doc.line(5, y, 75, y); y += 5;
 
+    // ── INFOS TICKET ────────────────────────────
     doc.setFontSize(9);
     doc.text(`Ticket N°: ${saleData.sale_id || 'N/A'}`, 5, y); y += 4;
     const now = new Date();
@@ -307,35 +309,87 @@ export class PosComponent implements OnInit {
     doc.text(`Caissier: ${this.getCurrentUserName()}`, 5, y); y += 5;
     doc.line(5, y, 75, y); y += 5;
 
-    doc.setFont('helvetica', 'bold');
-    doc.text('Article', 5, y); doc.text('Qté', 48, y, { align: 'center' });
-    doc.text('Prix', 58, y); doc.text('Total', 75, y, { align: 'right' }); y += 3;
+    // ── EN-TÊTES COLONNES ───────────────────────
+    // Colonnes : Article(5-38) | Qté(40-46) | PU(48-60) | Total(62-75)
+    doc.setFont('helvetica', 'bold'); doc.setFontSize(8);
+    doc.text('Article',  5,  y);
+    doc.text('Qté',     42,  y, { align: 'center' });
+    doc.text('P.U',     55,  y, { align: 'center' });
+    doc.text('Total',   75,  y, { align: 'right' });
+    y += 3;
     doc.setLineWidth(0.2); doc.line(5, y, 75, y); y += 4;
 
-    doc.setFont('helvetica', 'normal');
+    // ── ARTICLES ────────────────────────────────
+    doc.setFont('helvetica', 'normal'); doc.setFontSize(8);
     this.cart.forEach(item => {
-      const name = item.nom.length > 22 ? item.nom.substring(0, 22) + '...' : item.nom;
-      doc.text(name, 5, y);
-      doc.text(item.quantite.toString(), 48, y, { align: 'center' });
-      doc.text(Number(item.prix_vente).toFixed(2), 58, y);
-      doc.text((Number(item.prix_vente) * item.quantite).toFixed(2), 75, y, { align: 'right' });
+      // Nom tronqué à 18 chars pour laisser place aux colonnes
+      const name = item.nom.length > 18 ? item.nom.substring(0, 17) + '.' : item.nom;
+      const pu    = Number(item.prix_vente).toFixed(2);
+      const total = (Number(item.prix_vente) * item.quantite).toFixed(2);
+
+      doc.text(name,                    5,  y);
+      doc.text(item.quantite.toString(),42,  y, { align: 'center' });
+      doc.text(pu,                      57,  y, { align: 'right' });
+      doc.text(total,                   75,  y, { align: 'right' });
       y += 5;
-      if (y > 190) { doc.addPage(); y = 10; }
+      if (y > 210) { doc.addPage(); y = 10; }
     });
 
+    // ── TOTAL ────────────────────────────────────
     y += 2; doc.setLineWidth(0.5); doc.line(5, y, 75, y); y += 5;
-    doc.setFontSize(12); doc.setFont('helvetica', 'bold');
+    doc.setFontSize(11); doc.setFont('helvetica', 'bold');
     doc.text('TOTAL:', 5, y);
-    doc.text(`${this.getTotal().toFixed(2)} MAD`, 75, y, { align: 'right' }); y += 6;
-    doc.line(5, y, 75, y); y += 5;
+    doc.text(`${this.getTotal().toFixed(2)} MAD`, 75, y, { align: 'right' });
+    y += 6;
 
+    // ── PAIEMENT ─────────────────────────────────
+    doc.setLineWidth(0.3); doc.line(5, y, 75, y); y += 5;
     doc.setFontSize(9); doc.setFont('helvetica', 'normal');
-    doc.text(`Mode: ${this.getPaymentLabel(this.paymentMode)}`, 5, y); y += 10;
-    doc.setFont('helvetica', 'bold');
+    doc.text(`Mode de paiement: ${this.getPaymentLabel(this.paymentMode)}`, 5, y); y += 5;
+
+    // Montant reçu
+    const received = saleData.amount_received || this.getTotal();
+    doc.text(`Montant reçu: ${Number(received).toFixed(2)} MAD`, 5, y); y += 5;
+
+    // Monnaie à rendre (si espèces et montant > total)
+    const changeAmount = saleData.change_amount || 0;
+    if (changeAmount > 0) {
+      doc.setFont('helvetica', 'bold');
+      doc.setFontSize(10);
+      doc.text(`Monnaie rendue: ${Number(changeAmount).toFixed(2)} MAD`, 5, y); y += 5;
+      doc.setFont('helvetica', 'normal'); doc.setFontSize(9);
+    }
+
+    // Reste à payer (paiement partiel / crédit)
+    const remainingAmount = saleData.remaining_amount || 0;
+    if (remainingAmount > 0) {
+      doc.setFont('helvetica', 'bold');
+      doc.setTextColor(220, 38, 38);
+      doc.text(`Reste à payer: ${Number(remainingAmount).toFixed(2)} MAD`, 5, y); y += 5;
+      doc.setTextColor(0, 0, 0);
+      doc.setFont('helvetica', 'normal');
+    }
+
+    // Notes
+    if (saleData.notes) {
+      y += 2;
+      doc.setFontSize(8);
+      const noteLines = doc.splitTextToSize(`Note: ${saleData.notes}`, 68);
+      doc.text(noteLines, 5, y);
+      y += noteLines.length * 4 + 2;
+    }
+
+    // ── FOOTER ───────────────────────────────────
+    y += 3; doc.setLineWidth(0.5); doc.line(5, y, 75, y); y += 6;
+    doc.setFontSize(10); doc.setFont('helvetica', 'bold');
     doc.text('Merci pour votre achat !', 40, y, { align: 'center' }); y += 5;
     doc.setFont('helvetica', 'italic'); doc.setFontSize(8);
-    doc.text('À bientôt chez Bitstore !', 40, y, { align: 'center' });
+    doc.text('À bientôt chez Bitstore !', 40, y, { align: 'center' }); y += 4;
+    doc.text('www.bitstore.ma', 40, y, { align: 'center' }); y += 4;
+    doc.setFontSize(7); doc.setFont('helvetica', 'normal');
+    doc.text(`Ticket #${saleData.sale_id}`, 40, y, { align: 'center' });
 
+    // ── SAVE & PRINT ─────────────────────────────
     const dateStr = now.toLocaleDateString('fr-FR').replace(/\//g, '-');
     doc.save(`Ticket_Bitstore_${saleData.sale_id}_${dateStr}.pdf`);
     setTimeout(() => { window.open(doc.output('bloburl'), '_blank'); }, 500);
